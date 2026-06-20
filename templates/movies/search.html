@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Search Movies</h1>
+<form method="get">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search for a movie...">
+    <button type="submit">Search</button>
+</form>
+
+{% if results %}
+    <ul>
+    {% for movie in results %}
+        <li>
+            {{ movie.title }} ({{ movie.release_date|slice:":4" }})
+            <form action="{% url 'save_movie' movie.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Add to my list</button>
+            </form>
+        </li>
+    {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}
