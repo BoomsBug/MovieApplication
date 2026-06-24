@@ -11,6 +11,10 @@
         {% if user.is_authenticated %}
             <a href="{% url 'movie_search' %}">Search Movies</a>
             <a href="{% url 'watchlist' %}">My Watchlist</a>
+            <a href="{% url 'feed' %}">Friend Feed</a>
+            <a href="{% url 'search_users' %}">Find Friends</a>
+            <a href="{% url 'profile' user.username %}">My Profile</a>
+
             <span>Hi, {{ user.username }}</span>
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}

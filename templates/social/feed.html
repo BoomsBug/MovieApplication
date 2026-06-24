@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Friend Feed</h1>
+
+{% if reviews %}
+    <ul>
+    {% for review in reviews %}
+        <li>
+            <a href="{% url 'profile' review.user.username %}">
+                {{ review.user.username }}
+            </a>
+            rated
+            <a href="{% url 'movie_detail' review.movie.id %}">
+                {{ review.movie.title }}
+            </a>
+            {{ review.rating }}/10
+            {% if review.review_text %}
+                <p>{{ review.review_text }}</p>
+            {% endif %}
+            <small>{{ review.created_at|date:"M d, Y" }}</small>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No reviews yet from people you follow. Try finding some friends!</p>
+    <a href="{% url 'search_users' %}">Find users to follow</a>
+{% endif %}
+{% endblock %}

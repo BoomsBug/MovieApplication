@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>{{ profile_user.username }}</h1>
+{% if profile_user.bio %}
+    <p>{{ profile_user.bio }}</p>
+{% endif %}
+
+<p>
+    {{ follower_count }} follower{{ follower_count|pluralize }} ·
+    {{ following_count }} following
+</p>
+
+{% if profile_user != request.user %}
+    {% if is_following %}
+        <form action="{% url 'unfollow' profile_user.username %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Unfollow</button>
+        </form>
+    {% else %}
+        <form action="{% url 'follow' profile_user.username %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Follow</button>
+        </form>
+    {% endif %}
+{% endif %}
+
+<h2>{{ profile_user.username }}'s Watched Movies</h2>
+{% if reviews %}
+    <ul>
+    {% for review in reviews %}
+        <li>
+            <a href="{% url 'movie_detail' review.movie.id %}">{{ review.movie.title }}</a>
+            — {{ review.rating }}/10
+            {% if review.review_text %}
+                <p>{{ review.review_text }}</p>
+            {% endif %}
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>{{ profile_user.username }} hasn't reviewed any movies yet.</p>
+{% endif %}
+{% endblock %}

@@ -5,13 +5,21 @@ from django.shortcuts import render
 
 
 from django.shortcuts import render, redirect
-from django.contrib.auth import login
+from django.contrib.auth import login, get_user_model
 from django.contrib.auth.forms import UserCreationForm
+
+
+User = get_user_model()
+
+class CustomUserCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'email', 'password1', 'password2')
 
 def signup(request): # if the user submitted the form
     if request.method == 'POST':
         # Create a form object using the submitted data
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid(): # Check if form data is valid
             # Create and save new user
             user = form.save()
@@ -23,5 +31,5 @@ def signup(request): # if the user submitted the form
             return redirect('home')
     else: # Page is being loaded normally
         # Create empty sign up form
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     return render(request, 'accounts/signup.html', {'form': form})
