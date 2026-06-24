@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>My Watched Movies</h1>
+
+<div>
+    Sort by:
+    <a href="?sort=title">Title</a> |
+    <a href="?sort=release_date">Release Date</a> |
+    <a href="?sort=imdb">IMDb Rating</a> |
+    <a href="?sort=rt">Rotten Tomatoes</a> |
+    <a href="?sort=box_office">Box Office</a> |
+    <a href="?sort=genre">Genre</a> |
+    <a href="?sort=my_rating">My Rating</a>
+</div>
+
+<ul>
+{% for review in reviews %}
+    <li>
+        <a href="{% url 'movie_detail' review.movie.id %}">{{ review.movie.title }}</a>
+        — My rating: {{ review.rating }}/10
+        — Watched: {{ review.watched_at }}
+        {% if review.review_text %}
+            <p>{{ review.review_text }}</p>
+        {% endif %}
+    </li>
+{% empty %}
+    <li>You haven't reviewed any movies yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

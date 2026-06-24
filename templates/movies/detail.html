@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<a href="{% url 'add_review' movie.id %}">Rate & Review this movie</a>
 <h1>{{ movie.title }}</h1>
 {% if movie.poster_url %}
     <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" width="200">
