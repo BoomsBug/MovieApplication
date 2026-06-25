@@ -1,44 +1,130 @@
 {% extends 'base.html' %}
-
+{% block title %}{{ profile_user.get_display_name }} — CineLog{% endblock %}
 {% block content %}
-<h1>{{ profile_user.username }}</h1>
-{% if profile_user.bio %}
-    <p>{{ profile_user.bio }}</p>
-{% endif %}
 
-<p>
-    {{ follower_count }} follower{{ follower_count|pluralize }} ·
-    {{ following_count }} following
-</p>
+<div class="card" style="margin-bottom:2rem;">
+    <div class="flex gap-2" style="align-items:flex-start; margin-bottom:1.25rem;">
 
-{% if profile_user != request.user %}
-    {% if is_following %}
-        <form action="{% url 'unfollow' profile_user.username %}" method="post">
-            {% csrf_token %}
-            <button type="submit">Unfollow</button>
-        </form>
-    {% else %}
-        <form action="{% url 'follow' profile_user.username %}" method="post">
-            {% csrf_token %}
-            <button type="submit">Follow</button>
-        </form>
-    {% endif %}
-{% endif %}
+        <!-- Avatar -->
+        {% if profile_user.avatar %}
+            <img src="{{ profile_user.avatar.url }}"
+                 alt="{{ profile_user.get_display_name }}"
+                 style="width:88px; height:88px; border-radius:50%; object-fit:cover;
+                        border:2px solid var(--amber); flex-shrink:0;">
+        {% else %}
+            <div style="width:88px; height:88px; border-radius:50%;
+                        background:var(--surface); border:2px solid var(--border);
+                        display:flex; align-items:center; justify-content:center;
+                        font-family:'Playfair Display',serif; font-size:2rem;
+                        color:var(--amber); flex-shrink:0;">
+                {{ profile_user.username|slice:":1"|upper }}
+            </div>
+        {% endif %}
 
-<h2>{{ profile_user.username }}'s Watched Movies</h2>
-{% if reviews %}
-    <ul>
-    {% for review in reviews %}
-        <li>
-            <a href="{% url 'movie_detail' review.movie.id %}">{{ review.movie.title }}</a>
-            — {{ review.rating }}/10
-            {% if review.review_text %}
-                <p>{{ review.review_text }}</p>
+        <!-- Name + meta -->
+        <div style="flex:1;">
+            <h1 style="font-size:1.75rem; margin-bottom:0.15rem;">
+                {{ profile_user.get_display_name }}
+            </h1>
+            {% if profile_user.display_name %}
+                <p style="color:var(--muted); font-size:0.85rem; margin-bottom:0.5rem;">
+                    @{{ profile_user.username }}
+                </p>
             {% endif %}
-        </li>
+
+            <div style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.82rem; color:var(--muted);">
+                {% if profile_user.location %}
+                    <span>📍 {{ profile_user.location }}</span>
+                {% endif %}
+                {% if profile_user.favourite_genre %}
+                    <span>🎬 {{ profile_user.favourite_genre }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Edit button (own profile only) -->
+        {% if profile_user == request.user %}
+            <a href="{% url 'edit_profile' %}" class="btn btn-ghost" style="flex-shrink:0;">
+                Edit profile
+            </a>
+        {% endif %}
+    </div>
+
+    {% if profile_user.bio %}
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;
+                  padding-top:1rem; border-top:1px solid var(--border);">
+            {{ profile_user.bio }}
+        </p>
+    {% endif %}
+
+    <div class="profile-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ reviews|length }}</span>
+            <span class="stat-label">Films</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ follower_count }}</span>
+            <span class="stat-label">Followers</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ following_count }}</span>
+            <span class="stat-label">Following</span>
+        </div>
+    </div>
+
+    {% if profile_user != request.user %}
+        <div style="padding-top:1rem; border-top:1px solid var(--border);">
+            {% if is_following %}
+                <form action="{% url 'unfollow' profile_user.username %}" method="post"
+                      style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn-ghost">Unfollow</button>
+                </form>
+            {% else %}
+                <form action="{% url 'follow' profile_user.username %}" method="post"
+                      style="display:inline;">
+                    {% csrf_token %}
+                    <button>Follow</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<h2 style="margin-bottom:1rem;">{{ profile_user.get_display_name }}'s Films</h2>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="card">
+        <div class="movie-row">
+            {% if review.movie.poster_url %}
+                <img src="{{ review.movie.poster_url }}" alt="{{ review.movie.title }}"
+                     class="movie-poster">
+            {% else %}
+                <div class="movie-poster-placeholder">No poster</div>
+            {% endif %}
+            <div class="movie-info">
+                <div class="movie-title">
+                    <a href="{% url 'movie_detail' review.movie.id %}"
+                       style="color:var(--text);">{{ review.movie.title }}</a>
+                </div>
+                <div class="movie-meta">{{ review.movie.release_date|date:"Y" }}</div>
+                {% if review.review_text %}
+                    <p style="font-size:0.875rem; margin-top:0.5rem;">{{ review.review_text }}</p>
+                {% endif %}
+            </div>
+            <div style="flex-shrink:0;">
+                <div class="rating">{{ review.rating }}<span>/10</span></div>
+            </div>
+        </div>
+    </div>
     {% endfor %}
-    </ul>
 {% else %}
-    <p>{{ profile_user.username }} hasn't reviewed any movies yet.</p>
+    <div class="empty-state">
+        <p>No films logged yet.</p>
+        {% if profile_user == request.user %}
+            <a href="{% url 'movie_search' %}" class="btn">Find a movie</a>
+        {% endif %}
+    </div>
 {% endif %}
 {% endblock %}

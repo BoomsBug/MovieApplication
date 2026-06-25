@@ -1,12 +1,19 @@
 {% extends 'base.html' %}
-
+{% block title %}{{ movie.title }} — CineLog{% endblock %}
 {% block content %}
-<a href="{% url 'add_review' movie.id %}">Rate & Review this movie</a>
-<h1>{{ movie.title }}</h1>
-{% if movie.poster_url %}
-    <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" width="200">
-{% endif %}
-<p>{{ movie.overview }}</p>
-<p>Release date: {{ movie.release_date }}</p>
-<p>Genre: {{ movie.genre }}</p>
+<div class="movie-row" style="margin-bottom: 2rem; align-items: flex-start;">
+    {% if movie.poster_url %}
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}"
+             style="width:140px; border-radius:6px; flex-shrink:0;">
+    {% endif %}
+    <div class="movie-info">
+        <h1 style="font-size:2rem; margin-bottom:0.5rem;">{{ movie.title }}</h1>
+        <div class="movie-meta">
+            {{ movie.release_date|date:"Y" }}
+            {% if movie.genre %} · {{ movie.genre }}{% endif %}
+        </div>
+        <p style="margin: 1rem 0; max-width: 560px;">{{ movie.overview }}</p>
+        <a href="{% url 'add_review' movie.id %}" class="btn">Rate &amp; Review</a>
+    </div>
+</div>
 {% endblock %}

@@ -1,5 +1,15 @@
 {% extends 'base.html' %}
-
 {% block content %}
-<h1>Welcome to the Movie Rating App</h1>
+<div class="page-header" style="text-align:center; padding: 4rem 0 2rem;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem;">Your films.<br>Your take.</h1>
+    <p style="font-size: 1.1rem; max-width: 420px; margin: 0 auto 2rem;">
+        Track every movie you watch, rate it honestly, and see what your friends think.
+    </p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'movie_search' %}" class="btn">Search Movies</a>
+    {% else %}
+        <a href="{% url 'signup' %}" class="btn">Get started</a>
+        <a href="{% url 'login' %}" class="btn-ghost btn" style="margin-left: 0.75rem;">Sign in</a>
+    {% endif %}
+</div>
 {% endblock %}

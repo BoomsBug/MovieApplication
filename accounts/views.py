@@ -33,3 +33,18 @@ def signup(request): # if the user submitted the form
         # Create empty sign up form
         form = CustomUserCreationForm()
     return render(request, 'accounts/signup.html', {'form': form})
+
+
+from django.contrib.auth.decorators import login_required
+from .forms import ProfileEditForm
+
+@login_required
+def edit_profile(request):
+    if request.method == 'POST':
+        form = ProfileEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('profile', username=request.user.username)
+    else:
+        form = ProfileEditForm(instance=request.user)
+    return render(request, 'accounts/edit_profile.html', {'form': form})

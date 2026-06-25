@@ -1,10 +1,25 @@
 {% extends 'base.html' %}
-
+{% block title %}Sign in — CineLog{% endblock %}
 {% block content %}
-<h1>Log in</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Log in</button>
-</form>
+<div style="max-width: 400px; margin: 3rem auto;">
+    <div class="page-header">
+        <h1>Sign in</h1>
+        <p>New here? <a href="{% url 'signup' %}">Create an account</a></p>
+    </div>
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p style="color:#e05555; font-size:0.8rem; margin-top:0.3rem;">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" style="width:100%;">Sign in</button>
+        </form>
+    </div>
+</div>
 {% endblock %}

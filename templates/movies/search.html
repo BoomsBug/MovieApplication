@@ -1,23 +1,44 @@
 {% extends 'base.html' %}
-
+{% block title %}Search — CineLog{% endblock %}
 {% block content %}
-<h1>Search Movies</h1>
-<form method="get">
-    <input type="text" name="q" value="{{ query }}" placeholder="Search for a movie...">
+<div class="page-header">
+    <h1>Search Movies</h1>
+</div>
+<form method="get" class="search-form">
+    <input type="text" name="q" value="{{ query }}" placeholder="Title, director, keyword...">
     <button type="submit">Search</button>
 </form>
 
 {% if results %}
-    <ul>
     {% for movie in results %}
-        <li>
-            {{ movie.title }} ({{ movie.release_date|slice:":4" }})
-            <form action="{% url 'save_movie' movie.id %}" method="post" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit">Add to my list</button>
-            </form>
-        </li>
+    <div class="card">
+        <div class="movie-row">
+            {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w200{{ movie.poster_path }}"
+                     alt="{{ movie.title }}" class="movie-poster">
+            {% else %}
+                <div class="movie-poster-placeholder">No poster</div>
+            {% endif %}
+            <div class="movie-info">
+                <div class="movie-title">{{ movie.title }}</div>
+                <div class="movie-meta">
+                    {{ movie.release_date|slice:":4" }}
+                    {% if movie.genre_ids %} · {{ movie.original_language|upper }}{% endif %}
+                </div>
+                <p style="font-size:0.85rem; color: var(--muted); margin-bottom:0.75rem;">
+                    {{ movie.overview|truncatewords:20 }}
+                </p>
+                <form action="{% url 'save_movie' movie.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Add to my list</button>
+                </form>
+            </div>
+        </div>
+    </div>
     {% endfor %}
-    </ul>
+{% elif query %}
+    <div class="empty-state">
+        <p>No results for "{{ query }}"</p>
+    </div>
 {% endif %}
 {% endblock %}

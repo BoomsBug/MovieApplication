@@ -1,31 +1,57 @@
 {% extends 'base.html' %}
-
+{% block title %}My Watchlist — CineLog{% endblock %}
 {% block content %}
-<h1>My Watched Movies</h1>
-
-<div>
-    Sort by:
-    <a href="?sort=title">Title</a> |
-    <a href="?sort=release_date">Release Date</a> |
-    <a href="?sort=imdb">IMDb Rating</a> |
-    <a href="?sort=rt">Rotten Tomatoes</a> |
-    <a href="?sort=box_office">Box Office</a> |
-    <a href="?sort=genre">Genre</a> |
-    <a href="?sort=my_rating">My Rating</a>
+<div class="page-header">
+    <h1>My Watchlist</h1>
+    <p>{{ reviews|length }} film{{ reviews|length|pluralize }} logged</p>
 </div>
 
-<ul>
-{% for review in reviews %}
-    <li>
-        <a href="{% url 'movie_detail' review.movie.id %}">{{ review.movie.title }}</a>
-        — My rating: {{ review.rating }}/10
-        — Watched: {{ review.watched_at }}
-        {% if review.review_text %}
-            <p>{{ review.review_text }}</p>
-        {% endif %}
-    </li>
-{% empty %}
-    <li>You haven't reviewed any movies yet.</li>
-{% endfor %}
-</ul>
+<div class="sort-bar">
+    <a href="?sort=my_rating" class="{% if current_sort == 'my_rating' %}active{% endif %}">My Rating</a>
+    <a href="?sort=title" class="{% if current_sort == 'title' %}active{% endif %}">Title</a>
+    <a href="?sort=release_date" class="{% if current_sort == 'release_date' %}active{% endif %}">Release Date</a>
+    <a href="?sort=imdb" class="{% if current_sort == 'imdb' %}active{% endif %}">IMDb</a>
+    <a href="?sort=rt" class="{% if current_sort == 'rt' %}active{% endif %}">Rotten Tomatoes</a>
+    <a href="?sort=box_office" class="{% if current_sort == 'box_office' %}active{% endif %}">Box Office</a>
+    <a href="?sort=genre" class="{% if current_sort == 'genre' %}active{% endif %}">Genre</a>
+</div>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="card">
+        <div class="movie-row">
+            {% if review.movie.poster_url %}
+                <img src="{{ review.movie.poster_url }}" alt="{{ review.movie.title }}" class="movie-poster">
+            {% else %}
+                <div class="movie-poster-placeholder">No poster</div>
+            {% endif %}
+            <div class="movie-info">
+                <div class="movie-title">
+                    <a href="{% url 'movie_detail' review.movie.id %}" style="color: var(--text);">
+                        {{ review.movie.title }}
+                    </a>
+                </div>
+                <div class="movie-meta">
+                    {{ review.movie.release_date|date:"Y" }}
+                    {% if review.movie.genre %} · {{ review.movie.genre }}{% endif %}
+                    · Watched {{ review.watched_at|date:"M d, Y" }}
+                </div>
+                {% if review.review_text %}
+                    <p style="font-size:0.875rem; margin-top:0.5rem;">{{ review.review_text }}</p>
+                {% endif %}
+            </div>
+            <div style="flex-shrink:0; text-align:right;">
+                <div class="rating">{{ review.rating }}<span>/10</span></div>
+                <a href="{% url 'add_review' review.movie.id %}"
+                   style="font-size:0.75rem; color:var(--muted);">Edit</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>Nothing logged yet.</p>
+        <a href="{% url 'movie_search' %}" class="btn">Find a movie</a>
+    </div>
+{% endif %}
 {% endblock %}

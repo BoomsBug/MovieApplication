@@ -1,21 +1,30 @@
 {% extends 'base.html' %}
-
+{% block title %}Find Users — CineLog{% endblock %}
 {% block content %}
-<h1>Find Users</h1>
-<form method="get">
+<div class="page-header">
+    <h1>Find Users</h1>
+</div>
+<form method="get" class="search-form">
     <input type="text" name="q" value="{{ query }}" placeholder="Search by username...">
     <button type="submit">Search</button>
 </form>
 
 {% if results %}
-    <ul>
-    {% for user in results %}
-        <li>
-            <a href="{% url 'profile' user.username %}">{{ user.username }}</a>
-        </li>
+    {% for u in results %}
+    <div class="card">
+        <div class="flex items-center gap-2">
+            <div style="flex:1;">
+                <a href="{% url 'profile' u.username %}" style="font-weight:600; color:var(--text);">
+                    {{ u.username }}
+                </a>
+            </div>
+            <a href="{% url 'profile' u.username %}" class="btn">View profile</a>
+        </div>
+    </div>
     {% endfor %}
-    </ul>
 {% elif query %}
-    <p>No users found matching "{{ query }}".</p>
+    <div class="empty-state">
+        <p>No users found matching "{{ query }}".</p>
+    </div>
 {% endif %}
 {% endblock %}
