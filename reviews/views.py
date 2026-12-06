@@ -10,6 +10,7 @@ from .forms import ReviewForm
 from urllib.parse import urlencode
 from django.db.models import F
 from django.db.models.functions import Lower
+from django.views.decorators.http import require_POST
 
 # decorator requiring login to anonymous users
 @login_required
@@ -45,7 +46,11 @@ def add_review(request, movie_id):
         form = ReviewForm(instance=existing)
 
     # Display HTML Page
-    return render(request, 'reviews/review_form.html', {'form': form, 'movie': movie})
+    return render(request, 'reviews/review_form.html', {
+        'form': form,
+        'movie': movie,
+        'existing':existing,
+    })
 
 
 # key: (label, database field, default direction)
@@ -119,3 +124,11 @@ def watchlist(request):
         'current_genre': genre,
         'genres': genres,
     })
+
+# Allow a written review to be deleted, accepts post only b/c it changes data
+@login_required
+@require_POST
+def delete_review(request, movie_id):
+    review = get_object_or_404(Review, user=request.user, movie_id=movie_id)
+    review.delete()
+    return redirect('watchlist')
