@@ -1,32 +1,47 @@
 from django.shortcuts import render
 
 # Create your views here.
-
-
-from django.shortcuts import render
-from .tmdb import search_movies
+import requests
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.conf import settings
 from .models import Movie
+from .tmdb import search_movies
 
-# TMBD Search
+# TMBD Search, login_required forces anonymous users to login when trying to view movie page
+@login_required
 def search(request):
     query = request.GET.get('q', '')
     results = []
+    error = None
     if query:
-        results = search_movies(query)
-    return render(request, 'movies/search.html', {'results': results, 'query': query})
+        try:
+            results = search_movies(query)
+        except Exception:
+            error = "Couldn't reach TMBD right now - please try again in a moment."
+    return render(request, 'movies/search.html', {
+        'results': results,
+        'query': query,
+        'error':error
+    })
 
 # Saves the data from the selected movie to local database
+# login_required forces anonymous users to login when trying to view movie page
+# require_post ONLY ACCEPT POST REQUESTS
+@login_required
+@require_POST
 def save_movie(request, tmdb_id):
-    from .tmdb import search_movies
-    import requests
-    from django.conf import settings
-    from django.shortcuts import redirect
-
-    response = requests.get(
-        f"https://api.themoviedb.org/3/movie/{tmdb_id}",
-        params={"api_key": settings.TMDB_API_KEY}
-    )
-    data = response.json()
+    try:
+        response = requests.get(
+            f"https://api.themoviedb.org/3/movie/{tmdb_id}",
+            params={"api_key": settings.TMDB_API_KEY},
+            timeout=5,
+        )
+        response.raise_for_status()
+        data = response.json()
+    except Exception:
+        return redirect('movie_search')
 
     movie, created = Movie.objects.get_or_create(
         tmdb_id=tmdb_id,
@@ -42,6 +57,8 @@ def save_movie(request, tmdb_id):
     return redirect('movie_detail', movie_id=movie.id)
 
 # Displays a saved movie from my database
+# login_required forces anonymous users to login when trying to view movie page
+@login_required
 def movie_detail(request, movie_id):
     movie = Movie.objects.get(id=movie_id)
     return render(request, 'movies/detail.html', {'movie': movie})

@@ -5,6 +5,7 @@ from django.db import models
 
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 from movies.models import Movie
 
 # Database
@@ -16,8 +17,10 @@ class Review(models.Model):
     # One movie can have many reviews
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name='reviews')
 
-    # Int val
-    rating = models.IntegerField()
+    # Int val with form validation preventing invalid values such as 50/10
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
     # Long review text
     review_text = models.TextField(blank=True)
     watched_at = models.DateField()
