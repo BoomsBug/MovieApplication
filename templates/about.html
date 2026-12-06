@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About — CineLog{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>About &amp; credits</h1>
+</div>
+
+<div class="card">
+    <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Movie data</h2>
+    <p style="margin-bottom:1rem;">
+        Movie details, posters and release information come from
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+        Ratings from IMDb and Rotten Tomatoes come from
+        <a href="https://www.omdbapi.com/" target="_blank" rel="noopener">OMDb</a>.
+    </p>
+    <img src="{% static 'images/tmdb_img.svg' %}" alt="TMDB logo"
+     style="height:14px; margin-bottom:1rem;">
+    <p class="text-muted" style="font-size:0.85rem;">
+        CineLog uses TMDB and the TMDB APIs, but is not endorsed, certified,
+        or otherwise approved by TMDB.
+    </p>
+</div>
+{% endblock %}

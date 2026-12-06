@@ -19,6 +19,7 @@ from django.urls import path, include
 from django.shortcuts import render
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import TemplateView
 
 def home(request):
     return render(request, 'home.html')
@@ -30,6 +31,7 @@ urlpatterns = [
     path('movies/', include('movies.urls')),
     path('reviews/', include('reviews.urls')),
     path('social/', include('social.urls')),
+    path('about/', TemplateView.as_view(template_name='about.html'), name='about'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
     # A line only for development, not deployment
