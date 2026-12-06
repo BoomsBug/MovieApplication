@@ -5,6 +5,28 @@
     <h1>Friend Feed</h1>
 </div>
 
+{% if friends_loved %}
+<h2 style="font-size:1.25rem; margin-bottom:1rem;">Friends loved these</h2>
+<div style="display:flex; gap:1rem; overflow-x:auto; padding-bottom:1rem; margin-bottom:2rem;
+            border-bottom:1px solid var(--border);">
+    {% for movie in friends_loved %}
+    <a href="{% url 'movie_detail' movie.id %}"
+       style="width:110px; flex-shrink:0; color:var(--text); text-decoration:none;">
+        {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}"
+                 style="width:110px; height:165px; object-fit:cover; border-radius:6px;">
+        {% else %}
+            <div class="movie-poster-placeholder" style="width:110px; height:165px;">No poster</div>
+        {% endif %}
+        <div style="font-size:0.8rem; margin-top:0.4rem; line-height:1.3;">{{ movie.title }}</div>
+        <div class="text-muted" style="font-size:0.72rem;">
+            {{ movie.fans }} friend{{ movie.fans|pluralize }} rated {{ 8 }}+
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
 {% if reviews %}
     {% for review in reviews %}
     <div class="card">

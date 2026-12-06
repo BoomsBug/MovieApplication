@@ -21,7 +21,47 @@
         {% endif %}
         </div>
         <p style="margin: 1rem 0; max-width: 560px;">{{ movie.overview }}</p>
-        <a href="{% url 'add_review' movie.id %}" class="btn">Rate &amp; Review</a>
+        <a href="{% url 'add_review' movie.id %}" class="btn">
+            {% if my_review %}Edit your review{% else %}Rate &amp; Review{% endif %}
+        </a>
     </div>
 </div>
+<div class="card" style="margin-bottom:1.5rem;">
+    <div class="flex gap-2" style="flex-wrap:wrap;">
+        {% if community.count %}
+            <span>
+                CineLog average
+                <strong class="text-amber">{{ community.avg|floatformat:1 }}</strong>/10
+                <span class="text-muted">({{ community.count }} rating{{ community.count|pluralize }})</span>
+            </span>
+        {% else %}
+            <span class="text-muted">No ratings on CineLog yet.</span>
+        {% endif %}
+        {% if my_review %}
+            <span>Your rating <strong class="text-amber">{{ my_review.rating }}</strong>/10</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if friend_reviews %}
+    <h2 style="margin-bottom:1rem;">What your friends thought</h2>
+    {% for review in friend_reviews %}
+    <div class="card">
+        <div class="movie-row">
+            <div class="movie-info">
+                <div class="movie-meta">
+                    <a href="{% url 'profile' review.user.username %}">{{ review.user.get_display_name }}</a>
+                    · watched {{ review.watched_at|date:"M d, Y" }}
+                </div>
+                {% if review.review_text %}
+                    <p style="font-size:0.875rem;">{{ review.review_text }}</p>
+                {% else %}
+                    <p class="text-muted" style="font-size:0.85rem;">No written review.</p>
+                {% endif %}
+            </div>
+            <div class="rating" style="flex-shrink:0;">{{ review.rating }}<span>/10</span></div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
 {% endblock %}

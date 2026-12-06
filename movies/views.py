@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 from django.conf import settings
 from .models import Movie
 from .tmdb import search_movies
+from django.db.models import Avg, Count
+from reviews.models import Review
 
 # TMBD Search, login_required forces anonymous users to login when trying to view movie page
 @login_required
@@ -63,9 +65,29 @@ def save_movie(request, tmdb_id):
     # **scores unpacks the dict, so imdb_rating and rt_score are included only when OMDB returned them.
     return redirect('movie_detail', movie_id=movie.id)
 
-# Displays a saved movie from my database
+# Displays a saved movie reviews from my database
 # login_required forces anonymous users to login when trying to view movie page
 @login_required
 def movie_detail(request, movie_id):
-    movie = Movie.objects.get(id=movie_id)
-    return render(request, 'movies/detail.html', {'movie': movie})
+    movie = get_object_or_404(Movie, id=movie_id)
+
+    my_review = Review.objects.filter(user=request.user, movie=movie).first()
+
+    following_ids = request.user.following.values_list('followee_id', flat=True)
+    friend_reviews = (
+        Review.objects
+        .filter(movie=movie, user_id__in=following_ids)
+        .select_related('user')
+        .order_by('-created_at')
+    )
+
+    community = Review.objects.filter(movie=movie).aggregate(
+        avg=Avg('rating'), count=Count('id')
+    )
+
+    return render(request, 'movies/detail.html', {
+        'movie': movie,
+        'my_review': my_review,
+        'friend_reviews': friend_reviews,
+        'community': community,
+    })

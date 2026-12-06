@@ -7,9 +7,29 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from reviews.models import Review
 from .models import Follow
+from django.db.models import Count
+from movies.models import Movie
 
 # Gets the project's active user model
 User = get_user_model()
+
+LOVED_THRESHOLD = 8
+# How much did your friends love movies that they've rated
+# Helper function for feed view below
+def friends_loved(user, limit=6):
+    following_ids = list(user.following.values_list('followee_id', flat=True))
+    if not following_ids:
+        return []
+
+    my_movie_ids = Review.objects.filter(user=user).values_list('movie_id', flat=True)
+
+    return (
+        Movie.objects
+        .filter(reviews__user_id__in=following_ids, reviews__rating__gte=LOVED_THRESHOLD)
+        .exclude(id__in=my_movie_ids)
+        .annotate(fans=Count('reviews', distinct=True))
+        .order_by('-fans', 'title')[:limit]
+    )
 
 # Displays a personalized feed containing reviews
 # from users that the current user follows.
@@ -24,7 +44,10 @@ def feed(request):
     reviews = Review.objects.filter(
         user_id__in=following_ids
     ).select_related('user', 'movie').order_by('-created_at')
-    return render(request, 'social/feed.html', {'reviews': reviews})
+    return render(request, 'social/feed.html', {
+        'reviews': reviews,
+        'friends_loved': friends_loved(request.user),
+    })
 
 # Allows users to search for other users
 # by username in order to discover profiles.
