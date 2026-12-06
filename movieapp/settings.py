@@ -14,6 +14,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from decouple import config
 
 TMDB_API_KEY = config('TMDB_API_KEY')
+OMDB_API_KEY = config('OMDB_API_KEY')
 
 from pathlib import Path
 

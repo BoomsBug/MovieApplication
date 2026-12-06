@@ -12,6 +12,14 @@
             {{ movie.release_date|date:"Y" }}
             {% if movie.genre %} · {{ movie.genre }}{% endif %}
         </div>
+        <div class="flex gap-2 mt-2" style="margin-bottom:1rem;">
+        {% if movie.imdb_rating %}
+            <span>IMDb <strong class="text-amber">{{ movie.imdb_rating }}</strong></span>
+        {% endif %}
+        {% if movie.rt_score %}
+            <span>Rotten Tomatoes <strong class="text-amber">{{ movie.rt_score }}%</strong></span>
+        {% endif %}
+        </div>
         <p style="margin: 1rem 0; max-width: 560px;">{{ movie.overview }}</p>
         <a href="{% url 'add_review' movie.id %}" class="btn">Rate &amp; Review</a>
     </div>

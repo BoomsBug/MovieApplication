@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from .omdb import fetch_omdb_scores
 
 # Create your views here.
 import requests
@@ -43,6 +44,9 @@ def save_movie(request, tmdb_id):
     except Exception:
         return redirect('movie_search')
 
+    imdb_id = data.get('imdb_id') or ''
+    scores = fetch_omdb_scores(imdb_id)
+
     movie, created = Movie.objects.get_or_create(
         tmdb_id=tmdb_id,
         defaults={
@@ -52,8 +56,11 @@ def save_movie(request, tmdb_id):
             'overview': data.get('overview', ''),
             'poster_path': data.get('poster_path', ''),
             'box_office': data.get('revenue') or None,
+            'imdb_id': imdb_id,
+            **scores,
         }
     )
+    # **scores unpacks the dict, so imdb_rating and rt_score are included only when OMDB returned them.
     return redirect('movie_detail', movie_id=movie.id)
 
 # Displays a saved movie from my database

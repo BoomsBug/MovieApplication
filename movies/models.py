@@ -8,6 +8,9 @@ from django.db import models
 class Movie(models.Model):
     # Unique movie id
     tmdb_id = models.IntegerField(unique=True)
+
+    imdb_id = models.CharField(max_length=20, blank=True)
+
     # Movie title (max 255 chars)
     title = models.CharField(max_length=255)
     # Release date (null=true allows vals to be empty,
