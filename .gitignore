@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CineLog-specific
+media/
+*.sqlite3
+.idea/
+staticfiles/
