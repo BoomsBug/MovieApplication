@@ -3,18 +3,39 @@
 {% block content %}
 <div class="page-header">
     <h1>My Watchlist</h1>
-    <p>{{ reviews|length }} film{{ reviews|length|pluralize }} logged</p>
+    <p>
+        {% if current_genre %}
+            {{ reviews|length }} of {{ total }} film{{ total|pluralize }} · {{ current_genre }}
+        {% else %}
+            {{ total }} film{{ total|pluralize }} logged
+        {% endif %}
+    </p>
 </div>
 
 <div class="sort-bar">
-    <a href="?sort=my_rating" class="{% if current_sort == 'my_rating' %}active{% endif %}">My Rating</a>
-    <a href="?sort=title" class="{% if current_sort == 'title' %}active{% endif %}">Title</a>
-    <a href="?sort=release_date" class="{% if current_sort == 'release_date' %}active{% endif %}">Release Date</a>
-    <a href="?sort=imdb" class="{% if current_sort == 'imdb' %}active{% endif %}">IMDb</a>
-    <a href="?sort=rt" class="{% if current_sort == 'rt' %}active{% endif %}">Rotten Tomatoes</a>
-    <a href="?sort=box_office" class="{% if current_sort == 'box_office' %}active{% endif %}">Box Office</a>
-    <a href="?sort=genre" class="{% if current_sort == 'genre' %}active{% endif %}">Genre</a>
+    {% for link in sort_links %}
+        <a href="{{ link.url }}" class="{% if link.active %}active{% endif %}">
+            {{ link.label }}{% if link.arrow %} {{ link.arrow }}{% endif %}
+        </a>
+    {% endfor %}
 </div>
+
+{% if genres %}
+<form method="get" style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem;">
+    <input type="hidden" name="sort" value="{{ current_sort }}">
+    <input type="hidden" name="dir" value="{{ current_dir }}">
+    <label style="margin:0;">Genre</label>
+    <select name="genre" onchange="this.form.submit()" style="width:auto; min-width:180px;">
+        <option value="">All genres</option>
+        {% for g in genres %}
+            <option value="{{ g }}" {% if g == current_genre %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    {% if current_genre %}
+        <a href="?sort={{ current_sort }}&dir={{ current_dir }}" style="font-size:0.8rem;">Clear</a>
+    {% endif %}
+</form>
+{% endif %}
 
 {% if reviews %}
     {% for review in reviews %}
@@ -36,6 +57,12 @@
                     {% if review.movie.genre %} · {{ review.movie.genre }}{% endif %}
                     · Watched {{ review.watched_at|date:"M d, Y" }}
                 </div>
+                {% if review.movie.imdb_rating or review.movie.rt_score %}
+                <div class="movie-meta">
+                    {% if review.movie.imdb_rating %}IMDb {{ review.movie.imdb_rating }}{% endif %}
+                    {% if review.movie.rt_score %} · RT {{ review.movie.rt_score }}%{% endif %}
+                </div>
+                {% endif %}
                 {% if review.review_text %}
                     <p style="font-size:0.875rem; margin-top:0.5rem;">{{ review.review_text }}</p>
                 {% endif %}
@@ -48,6 +75,11 @@
         </div>
     </div>
     {% endfor %}
+{% elif current_genre %}
+    <div class="empty-state">
+        <p>No {{ current_genre }} films logged yet.</p>
+        <a href="?sort={{ current_sort }}&dir={{ current_dir }}" class="btn">Show all films</a>
+    </div>
 {% else %}
     <div class="empty-state">
         <p>Nothing logged yet.</p>

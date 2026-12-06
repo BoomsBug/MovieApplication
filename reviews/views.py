@@ -7,6 +7,9 @@ from django.contrib.auth.decorators import login_required
 from movies.models import Movie
 from .models import Review
 from .forms import ReviewForm
+from urllib.parse import urlencode
+from django.db.models import F
+from django.db.models.functions import Lower
 
 # decorator requiring login to anonymous users
 @login_required
@@ -45,24 +48,74 @@ def add_review(request, movie_id):
     return render(request, 'reviews/review_form.html', {'form': form, 'movie': movie})
 
 
+# key: (label, database field, default direction)
 SORT_OPTIONS = {
-    'title': 'movie__title',
-    'release_date': 'movie__release_date',
-    'imdb': '-movie__imdb_rating',
-    'rt': '-movie__rt_score',
-    'box_office': '-movie__box_office',
-    'genre': 'movie__genre',
-    'my_rating': '-rating',
+    'my_rating':    ('My Rating',       'rating',                'desc'),
+    'title':        ('Title',           'movie__title',          'asc'),
+    'release_date': ('Release Date',    'movie__release_date',   'desc'),
+    'imdb':         ('IMDb',            'movie__imdb_rating',    'desc'),
+    'rt':           ('Rotten Tomatoes', 'movie__rt_score',       'desc'),
+    'box_office':   ('Box Office',      'movie__box_office',     'desc'),
+    'genre':        ('Genre',           'movie__genre',          'asc'),
 }
 
 @login_required
-def watchlist(request): # Show all reviews of the current user
+def watchlist(request):
+    # Which sort, and which direction?
     sort_key = request.GET.get('sort', 'my_rating')
-    order = SORT_OPTIONS.get(sort_key, '-rating')
-    
-    # Query Reviews
-    reviews = Review.objects.filter(user=request.user).select_related('movie').order_by(order)
+    if sort_key not in SORT_OPTIONS:
+        sort_key = 'my_rating'
+    _label, field, default_dir = SORT_OPTIONS[sort_key]
+
+    direction = request.GET.get('dir', default_dir)
+    if direction not in ('asc', 'desc'):
+        direction = default_dir
+
+    genre = request.GET.get('genre', '').strip()
+
+    all_reviews = Review.objects.filter(user=request.user).select_related('movie')
+
+    # Genres for the dropdown: split "Science Fiction, Drama" into separate genres
+    genres = sorted({
+        g.strip()
+        for genre_string in all_reviews.values_list('movie__genre', flat=True)
+        for g in genre_string.split(',')
+        if g.strip()
+    })
+
+    reviews = all_reviews
+    if genre:
+        reviews = reviews.filter(movie__genre__icontains=genre)
+
+    # Sort: case-insensitive for titles, empty values always last
+    expr = Lower(field) if sort_key == 'title' else F(field)
+    expr = expr.asc(nulls_last=True) if direction == 'asc' else expr.desc(nulls_last=True)
+    reviews = reviews.order_by(expr, 'movie__title')
+
+    # Build the sort pills: clicking the active one flips its direction
+    sort_links = []
+    for key, (label, _field, dflt) in SORT_OPTIONS.items():
+        active = key == sort_key
+        if active:
+            next_dir = 'asc' if direction == 'desc' else 'desc'
+        else:
+            next_dir = dflt
+        params = {'sort': key, 'dir': next_dir}
+        if genre:
+            params['genre'] = genre
+        sort_links.append({
+            'label': label,
+            'url': '?' + urlencode(params),
+            'active': active,
+            'arrow': ('↑' if direction == 'asc' else '↓') if active else '',
+        })
+
     return render(request, 'reviews/watchlist.html', {
         'reviews': reviews,
+        'total': all_reviews.count(),
+        'sort_links': sort_links,
         'current_sort': sort_key,
+        'current_dir': direction,
+        'current_genre': genre,
+        'genres': genres,
     })
