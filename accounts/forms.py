@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import UploadedFile
 
 User = get_user_model()
 
@@ -38,3 +39,27 @@ class ProfileEditForm(forms.ModelForm):
             'favourite_genre': 'Favourite Genre',
             'avatar': 'Profile Photo',
         }
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get('avatar')
+        # Only check brand-new uploads, not the file that's already saved
+        if isinstance(avatar, UploadedFile) and avatar.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("Please choose an image under 2 MB.")
+        return avatar
+
+    def save(self, commit=True):
+        # Remember the avatar file currently stored in the database
+        old_name = None
+        if self.instance.pk:
+            old_name = (
+                User.objects.filter(pk=self.instance.pk)
+                .values_list('avatar', flat=True)
+                .first()
+            )
+
+        user = super().save(commit=commit)
+
+        # If it was replaced or cleared, delete the old file from disk
+        new_name = user.avatar.name if user.avatar else ''
+        if commit and old_name and old_name != new_name:
+            user.avatar.storage.delete(old_name)
+        return user
